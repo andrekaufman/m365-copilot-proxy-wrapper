@@ -1,4 +1,5 @@
-name: Build M365 Copilot Proxy wrapper
+name: Sync M365 Wrapper with Upstream
+run-name: Sync M365 wrapper with upstream
 
 on:
   workflow_dispatch:
