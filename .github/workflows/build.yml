@@ -2,6 +2,7 @@ name: Build M365 Copilot Proxy wrapper
 
 on:
   workflow_dispatch:
+
   push:
     branches:
       - main
@@ -9,6 +10,7 @@ on:
       - Dockerfile
       - patch-citations.mjs
       - .github/workflows/build.yml
+
   schedule:
     - cron: "17 3 * * *"
 
@@ -39,7 +41,8 @@ jobs:
 
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "short=${SHA:0:12}" >> "$GITHUB_OUTPUT"
-          echo "Upstream: $SHA"
+
+          echo "Upstream SHA: $SHA"
 
       - name: Resolve image name
         id: image
@@ -58,15 +61,44 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check whether build is needed
+        id: check
+        shell: bash
+        run: |
+          # Manual runs and wrapper-code changes should always build.
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "Wrapper change/manual run -> build required"
+            exit 0
+          fi
+
+          TAG="${{ steps.image.outputs.name }}:upstream-${{ steps.upstream.outputs.short }}"
+
+          echo "Checking $TAG"
+
+          if docker buildx imagetools inspect "$TAG" >/dev/null 2>&1; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "Upstream commit already built -> skipping"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "New upstream commit -> build required"
+          fi
+
       - name: Build and push
+        if: steps.check.outputs.build == 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           pull: true
-          no-cache: true
           build-args: |
             UPSTREAM_REF=${{ steps.upstream.outputs.sha }}
           tags: |
             ${{ steps.image.outputs.name }}:latest
             ${{ steps.image.outputs.name }}:upstream-${{ steps.upstream.outputs.short }}
+
+      - name: Nothing changed
+        if: steps.check.outputs.build == 'false'
+        run: |
+          echo "Upstream has not changed."
+          echo "No image build or push needed."
