@@ -4,12 +4,8 @@ Docker packaging for:
 
 https://github.com/cramt/m365-copilot-proxy
 
-The upstream repository is fetched unmodified during CI.
-
-A small build-time patch in `patch-citations.mjs` exposes Microsoft
-365 source-attribution metadata so Open WebUI can render native citations.
-
-No credentials are stored in this repository.
+A small patch applied during build time in `patch-citations.mjs` had to be written to expose Microsoft 365 source-attribution metadata. This makes is possible for Open WebUI to render native citations. 
+The upstream repository is fetched completely unmodified during CI.
 
 Image:
 
