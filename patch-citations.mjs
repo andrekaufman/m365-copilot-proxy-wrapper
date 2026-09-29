@@ -18,11 +18,8 @@ function replaceOnce(needle, replacement, name) {
  * 1. Capture M365 sourceAttributions per turn.
  */
 replaceOnce(
-`      let turnState: string | null = null;
-      // Generated images captured this turn (§14). Keyed by fileToken so the`,
-`      let turnState: string | null = null;
-
-      // Wrapper extension: retain M365 citation attribution metadata so an
+`      // Generated images captured this turn (§14). Keyed by fileToken so the`,
+`      // Wrapper extension: retain M365 citation attribution metadata so an
       // OpenAI-compatible client can correlate private citation refs such as
       // turn1search1 with the real source URL.
       const sourcesByRef = new Map<string, { url: string; title: string }>();
