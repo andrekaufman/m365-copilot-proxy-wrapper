@@ -24,6 +24,10 @@ RUN node /tmp/patch-citations.mjs
 RUN pnpm install --frozen-lockfile
 RUN pnpm build
 
+# Exercise the patched session with fake M365 frames, without auth or network.
+COPY tests/session-citations.test.ts packages/core/src/wrapper-citations.test.ts
+RUN pnpm exec vitest run packages/core/src/wrapper-citations.test.ts
+
 
 FROM node:24-bookworm
 

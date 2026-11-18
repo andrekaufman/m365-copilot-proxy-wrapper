@@ -10,6 +10,7 @@ on:
     paths:
       - Dockerfile
       - patch-citations.mjs
+      - tests/**
       - .github/workflows/build.yml
 
   schedule:

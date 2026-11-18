@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const path = "/src/packages/core/src/session.ts";
+const path = process.argv[2] ?? "/src/packages/core/src/session.ts";
 let s = fs.readFileSync(path, "utf8");
 
 function replaceOnce(needle, replacement, name) {
@@ -125,14 +125,15 @@ replaceOnce(
 );
 
 /*
- * 4. DeltaUpdate can itself contain sourceAttributions.
+ * 4. Both Chathub and StreamHub feed their updates through handleUpdateArg.
+ * Capture raw attribution metadata before parsing either kind of delta.
  */
 replaceOnce(
-`          for (const arg of base.arguments) {
-            const delta = DeltaUpdate.safeParse(arg);`,
-`          for (const arg of base.arguments) {
-            captureSources(arg as any);
-            const delta = DeltaUpdate.safeParse(arg);`,
+`      const handleUpdateArg = (arg: unknown) => {
+        const delta = DeltaUpdate.safeParse(arg);`,
+`      const handleUpdateArg = (arg: unknown) => {
+        captureSources(arg);
+        const delta = DeltaUpdate.safeParse(arg);`,
 "delta source capture"
 );
 
@@ -140,11 +141,11 @@ replaceOnce(
  * 5. MessageUpdate bot snapshots contain the most useful sourceAttributions.
  */
 replaceOnce(
-`                if (m.author === "bot") {
-                  captureImages(m);`,
-`                if (m.author === "bot") {
-                  captureSources(m);
-                  captureImages(m);`,
+`            if (m.author === "bot") {
+              captureImages(m);`,
+`            if (m.author === "bot") {
+              captureSources(m);
+              captureImages(m);`,
 "message source capture"
 );
 
