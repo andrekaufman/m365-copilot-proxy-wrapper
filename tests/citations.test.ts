@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// Docker copies this file beside upstream's session.ts after applying our patch.
+// Docker copies this file beside upstream's session.ts after applying our patches.
 // Only the WebSocket transport is faked: the actual patched session handles frames.
 const fake = vi.hoisted(() => {
   const RS = "\x1e";
@@ -159,34 +159,5 @@ describe("wrapper citation metadata", () => {
     expect(first.sources).toHaveLength(1);
     expect(second.text).toBe("Second");
     expect(second.sources).toEqual([]);
-  });
-
-  it("unwraps office.com EntityRepresentationId links across split streamed chunks", async () => {
-    enable();
-    const result = await turn([
-      update({ writeAtCursor: "Skickat till [And" }),
-      update({ writeAtCursor: "ré](https://www.office.com/search?q=Andr%c3%a9&" }),
-      update({ writeAtCursor: "EntityRepresentationId=bc0b46ff-629e-892e-881c-46accb56eb68) från [Jul" }),
-      update({ writeAtCursor: "ia](https://www.office.com/search?q=Julia&EntityRepresentationId=3f0d1598) 💛" }),
-      final(),
-    ]);
-    expect(result.fullText).toBe("Skickat till André från Julia 💛");
-    expect(result.text).toBe("Skickat till André från Julia 💛");
-  });
-
-  it("preserves regular links, non-entity office links, code blocks, inline code, and trailing brackets", async () => {
-    enable();
-    const prose = "Se [Inception](https://www.themoviedb.org/movie/27205) och [Office](https://www.office.com/search?q=test).";
-    const inline = " Kod: `[André](https://www.office.com/search?q=A&EntityRepresentationId=1)`.";
-    const fenced = "\n```\n[Julia](https://www.office.com/search?q=J&EntityRepresentationId=2)\n```\nSlut [oavslutat";
-    const expected = prose + inline + fenced;
-    const result = await turn([
-      update({ writeAtCursor: prose }),
-      update({ writeAtCursor: inline }),
-      update({ writeAtCursor: fenced }),
-      final(),
-    ]);
-    expect(result.fullText).toBe(expected);
-    expect(result.text).toBe(expected);
   });
 });

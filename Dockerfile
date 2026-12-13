@@ -16,19 +16,23 @@ RUN git init . \
  && git fetch --depth=1 origin "${UPSTREAM_REF}" \
  && git checkout --detach FETCH_HEAD
 
-COPY patch-citations.mjs /tmp/patch-citations.mjs
-COPY patch-attachment-quota.mjs /tmp/patch-attachment-quota.mjs
+COPY patches/ /tmp/patches/
 
-# Fails the build if our expected upstream anchors no longer match.
-RUN node /tmp/patch-citations.mjs
-RUN node /tmp/patch-attachment-quota.mjs
+# Fails the build if any expected upstream anchor no longer matches.
+RUN node /tmp/patches/citations.mjs \
+ && node /tmp/patches/entity-links.mjs \
+ && node /tmp/patches/attachment-quota.mjs
 
 RUN pnpm install --frozen-lockfile
 RUN pnpm build
 
-# Exercise the patched session with fake M365 frames, without auth or network.
-COPY tests/session-citations.test.ts packages/core/src/wrapper-citations.test.ts
-RUN pnpm exec vitest run packages/core/src/wrapper-citations.test.ts
+# Exercise patched session and proxy handlers with fake frames, without auth or network.
+COPY tests/citations.test.ts packages/core/src/wrapper-citations.test.ts
+COPY tests/entity-links.test.ts packages/core/src/wrapper-entity-links.test.ts
+RUN pnpm exec vitest run \
+    packages/core/src/wrapper-citations.test.ts \
+    packages/core/src/wrapper-entity-links.test.ts
+
 COPY tests/attachment-quota.test.ts /tmp/attachment-quota.test.ts
 RUN node -e 'const fs = require("node:fs"); fs.writeFileSync("packages/proxy-lib/src/wrapper-attachment-quota.test.ts", fs.readFileSync("packages/proxy-lib/src/streaming.test.ts", "utf8") + "\n" + fs.readFileSync("/tmp/attachment-quota.test.ts", "utf8"));'
 RUN pnpm exec vitest run packages/proxy-lib/src/wrapper-attachment-quota.test.ts

@@ -9,8 +9,7 @@ on:
       - main
     paths:
       - Dockerfile
-      - patch-citations.mjs
-      - patch-attachment-quota.mjs
+      - patches/**
       - tests/**
       - .github/workflows/build.yml
 
