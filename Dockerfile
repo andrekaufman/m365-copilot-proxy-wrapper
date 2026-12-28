@@ -21,7 +21,8 @@ COPY patches/ /tmp/patches/
 # Fails the build if any expected upstream anchor no longer matches.
 RUN node /tmp/patches/citations.mjs \
  && node /tmp/patches/entity-links.mjs \
- && node /tmp/patches/attachment-quota.mjs
+ && node /tmp/patches/attachment-quota.mjs \
+ && node /tmp/patches/login-offscreen-email.mjs
 
 RUN pnpm install --frozen-lockfile
 RUN pnpm build
@@ -29,9 +30,11 @@ RUN pnpm build
 # Exercise patched session and proxy handlers with fake frames, without auth or network.
 COPY tests/citations.test.ts packages/core/src/wrapper-citations.test.ts
 COPY tests/entity-links.test.ts packages/core/src/wrapper-entity-links.test.ts
+COPY tests/login-offscreen-email.test.ts packages/core/src/wrapper-login-offscreen-email.test.ts
 RUN pnpm exec vitest run \
     packages/core/src/wrapper-citations.test.ts \
-    packages/core/src/wrapper-entity-links.test.ts
+    packages/core/src/wrapper-entity-links.test.ts \
+    packages/core/src/wrapper-login-offscreen-email.test.ts
 
 COPY tests/attachment-quota.test.ts /tmp/attachment-quota.test.ts
 RUN node -e 'const fs = require("node:fs"); fs.writeFileSync("packages/proxy-lib/src/wrapper-attachment-quota.test.ts", fs.readFileSync("packages/proxy-lib/src/streaming.test.ts", "utf8") + "\n" + fs.readFileSync("/tmp/attachment-quota.test.ts", "utf8"));'
