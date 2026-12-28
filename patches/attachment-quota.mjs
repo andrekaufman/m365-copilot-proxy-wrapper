@@ -13,13 +13,13 @@ replace("  const turnOptions = { reasoningEffort: body.reasoning_effort };", `  
   const attachmentExhaustion = chat && hasAttachments ? activePriorityAccessExhaustion(ATTACHMENT_QUOTA_KEY) : null;
   if (attachmentExhaustion) return attachmentQuotaResponse(attachmentExhaustion);`);
 
-replace("      const failed = turnFailed(copilotStream);", `      const attachmentFailure = chat && hasAttachments ? attachmentReadExhaustion(fullText) : null;
+replace("      const failed = turnFailed(copilotStream) || withdrawn;", `      const attachmentFailure = chat && hasAttachments ? attachmentReadExhaustion(fullText) : null;
       if (attachmentFailure) {
         notePriorityAccessExhausted(ATTACHMENT_QUOTA_KEY, attachmentFailure);
         noteOutcome(false, convId);
         return { error: attachmentQuotaResponse(attachmentFailure) };
       }
-      const failed = turnFailed(copilotStream);`);
+      const failed = turnFailed(copilotStream) || withdrawn;`);
 
 replace("if (couldBePriorityAccessPrefix(head) || couldBeFailedTurnText(head)) return;", "if (couldBePriorityAccessPrefix(head) || couldBeFailedTurnText(head) || (hasAttachments && couldBeAttachmentRefusal(head))) return;");
 
